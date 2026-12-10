@@ -94,9 +94,68 @@ const chapters=[
  <div style="border:1px solid var(--line);border-radius:10px;background:#030c0e;padding:8px;margin-top:10px"><div class="caption" style="margin:0 0 4px;color:var(--cyan)">SPEED RESPONSE / REFERENCE VS MEASURED</div><canvas id="labSpeedCanvas" width="1040" height="250" style="display:block;width:100%;height:auto"></canvas></div>
  <div class="caption">Engineering learning model only: simplified averaged BLDC dynamics with a PI speed loop and idealized six-step phase currents. It is not a Simscape-equivalent electromagnetic model, inverter switching simulation, motor-specific parameter fit or hardware validation.</div>
  </div>
+ <div class="visual" id="piTuningLab">
+  <div class="vhead"><span>05 / CLOSED-LOOP SPEED PI TUNING LAB</span><span id="piLabStatus">READY • PAUSED</span></div>
+  <h3 style="margin:0 0 6px">Tune the speed controller.</h3>
+  <p class="intro" style="font-size:12px;margin:0 0 10px">Adjust Kp and Ki while the simulated motor is running. Apply a load step and observe how the controller recovers. The controller output is limited to 0–100% with conditional-integration anti-windup.</p>
+  <div class="sim-controls"><button type="button" id="piRun" class="run-control">▶ RUN</button><button type="button" id="piPause" class="pause-control">Ⅱ PAUSE</button><button type="button" id="piReset">↺ RESET</button><button type="button" id="piLoadStep">⚡ APPLY LOAD STEP</button></div>
+  <div class="grid2">
+   <div class="info"><label for="piReference" style="display:flex;justify-content:space-between;color:#a8babc;font:10px 'DM Mono'"><span>SPEED REFERENCE</span><b id="piReferenceVal" style="color:var(--cyan)">1500 RPM</b></label><input id="piReference" type="range" min="500" max="3000" step="100" value="1500" style="width:100%;accent-color:#16e0c0"></div>
+   <div class="info"><label for="piBaseLoad" style="display:flex;justify-content:space-between;color:#a8babc;font:10px 'DM Mono'"><span>BASE LOAD TORQUE</span><b id="piBaseLoadVal" style="color:var(--orange)">0.20 N·m</b></label><input id="piBaseLoad" type="range" min="0" max="80" step="5" value="20" style="width:100%;accent-color:#ff7b25"></div>
+   <div class="info"><label for="piKp" style="display:flex;justify-content:space-between;color:#a8babc;font:10px 'DM Mono'"><span>PROPORTIONAL GAIN / Kp</span><b id="piKpVal" style="color:var(--cyan)">0.00060</b></label><input id="piKp" type="range" min="0.00005" max="0.002" step="0.00005" value="0.0006" style="width:100%;accent-color:#16e0c0"></div>
+   <div class="info"><label for="piKi" style="display:flex;justify-content:space-between;color:#a8babc;font:10px 'DM Mono'"><span>INTEGRAL GAIN / Ki</span><b id="piKiVal" style="color:var(--orange)">0.00150</b></label><input id="piKi" type="range" min="0" max="0.008" step="0.0001" value="0.0015" style="width:100%;accent-color:#ff7b25"></div>
+  </div>
+  <div class="sim-readout"><div class="readout"><small>MEASURED SPEED</small><strong id="piMeasured">0 RPM</strong></div><div class="readout"><small>CONTROLLER OUTPUT</small><strong id="piOutput">0.0%</strong></div><div class="readout"><small>LOAD TORQUE</small><strong id="piLoadNow">0.20 N·m</strong></div><div class="readout"><small>SPEED ERROR</small><strong id="piError">1500 RPM</strong></div></div>
+  <div style="border:1px solid var(--line);border-radius:10px;background:#030c0e;padding:8px;margin-top:12px"><div class="caption" style="margin:0 0 4px;color:var(--cyan)">CLOSED-LOOP SPEED RESPONSE / REFERENCE VS MEASURED</div><canvas id="piSpeedCanvas" width="1040" height="340" style="display:block;width:100%;height:auto"></canvas></div>
+  <div class="grid2" style="margin-bottom:0"><div class="info"><b>Overshoot</b><p class="mono" id="piOvershoot">—</p></div><div class="info"><b>Settling time (±2%)</b><p class="mono" id="piSettling">—</p></div><div class="info"><b>Steady-state error</b><p class="mono" id="piSteady">—</p></div><div class="info"><b>Integrator state</b><p class="mono" id="piIntegral">0.000</p></div></div>
+  <div class="callout"><b>PI control law:</b> e(t) = ω* − ω; u(t) = Kp·e(t) + Ki·∫e(t)dt. The output u is clamped between 0 and 1 (0–100% duty). Conditional integration limits integral windup when the output saturates.</div>
+  <div class="grid2" style="margin-top:10px"><div class="info"><b>Tuning experiment A · Kp</b><p>Increase Kp gradually: response generally becomes more aggressive. Excessive proportional gain can cause oscillation or sensitivity to noise in a real drive.</p></div><div class="info"><b>Tuning experiment B · Ki</b><p>Increase Ki gradually: steady-state error is removed faster, but excessive integral action can increase overshoot and settling time.</p></div></div>
+  <div class="caption">Educational averaged motor model, not a motor-specific plant identification. PI output is normalized duty (0–100%); Kp is duty/RPM and Ki is duty/(RPM·s). The simplified plant includes speed lag, viscous drag and load torque. Real gains must be tuned against measured motor, inverter, current-loop and sampling dynamics.</div>
+ </div>
+ <div class="visual" id="startupLab">
+  <div class="vhead"><span>06 / BLDC STARTUP & ALIGNMENT LAB</span><span id="startupStatus">READY • DRIVE DISABLED</span></div>
+  <h3 style="margin:0 0 6px">Rotor alignment → open-loop ramp → Hall takeover.</h3>
+  <p class="intro" style="font-size:12px;margin:0 0 12px">Explore a sensor-assisted startup sequence. The controller first aligns the rotor, accelerates with a commanded electrical angle, validates Hall transitions, then transfers to Hall-based six-step commutation.</p>
+  <div class="sim-controls"><button type="button" class="run-control" id="startupRun">▶ START SEQUENCE</button><button type="button" class="pause-control" id="startupPause">Ⅱ PAUSE</button><button type="button" id="startupReset">↺ RESET</button></div>
+  <div class="grid2" style="margin:12px 0">
+   <div class="info"><label for="startupRamp" style="display:flex;justify-content:space-between;color:#a8babc;font:10px 'DM Mono'"><span>OPEN-LOOP RAMP RATE</span><b id="startupRampVal" style="color:var(--cyan)">300 RPM/s</b></label><input id="startupRamp" type="range" min="100" max="1000" step="50" value="300" style="width:100%;accent-color:#16e0c0"></div>
+   <div class="info"><label for="startupFailure" style="display:flex;justify-content:space-between;color:#a8babc;font:10px 'DM Mono'"><span>FAULT INJECTION</span></label><select id="startupFailure" style="width:100%;margin-top:8px"><option value="none">No fault</option><option value="nohall">No Hall transitions</option><option value="illegal">Illegal Hall code (000 / 111)</option><option value="stall">Insufficient acceleration / stall</option><option value="overcurrent">Overcurrent during alignment</option></select></div>
+  </div>
+  <div class="sim-readout"><div class="readout"><small>STARTUP STATE</small><strong id="startupStage">PRECHECK</strong></div><div class="readout"><small>OPEN-LOOP SPEED</small><strong id="startupSpeed">0 RPM</strong></div><div class="readout"><small>ELECTRICAL ANGLE</small><strong id="startupAngle">0°</strong></div><div class="readout"><small>HALL STATUS</small><strong id="startupHall">NOT VALIDATED</strong></div></div>
+  <div style="border:1px solid var(--line);border-radius:10px;background:#030c0e;padding:14px;margin-top:10px">
+   <div class="caption" style="color:var(--cyan);margin-bottom:10px">STARTUP STATE MACHINE / SEQUENCE PROGRESS</div>
+   <div id="startupSteps" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:7px">
+    <div class="info" data-start-step="0"><b>01 · PRECHECK</b><p>Bus, driver, sensors</p></div><div class="info" data-start-step="1"><b>02 · ALIGNMENT</b><p>Fixed stator vector</p></div><div class="info" data-start-step="2"><b>03 · OPEN-LOOP</b><p>Angle and speed ramp</p></div><div class="info" data-start-step="3"><b>04 · HALL CHECK</b><p>Legal sequence</p></div><div class="info" data-start-step="4"><b>05 · TAKEOVER</b><p>Hall commutation</p></div><div class="info" data-start-step="5"><b>06 · RUNNING</b><p>Closed-loop ready</p></div>
+   </div>
+   <div style="height:9px;background:#14282b;border-radius:9px;overflow:hidden;margin:15px 0 8px"><div id="startupProgress" style="height:100%;width:0;background:linear-gradient(90deg,#16e0c0,#ff7b25);transition:width .2s"></div></div>
+   <div id="startupMessage" class="caption" style="margin:0;color:#c1d0d1">Precheck complete. Start the sequence to begin rotor alignment.</div>
+  </div>
+  <div class="grid2" style="margin-top:10px"><div class="info"><b>Alignment dwell</b><p class="mono">Apply a controlled stationary vector and allow the rotor to settle. Limit current and dwell time.</p></div><div class="info"><b>Open-loop ramp</b><p class="mono">Advance the electrical angle while increasing electrical frequency. The rotor must remain synchronized.</p></div><div class="info"><b>Hall validation</b><p class="mono">Check legal states, expected transition order and edge timing before enabling sensor-based commutation.</p></div><div class="info"><b>Closed-loop takeover</b><p class="mono">Transfer angle/speed estimation without a large torque or duty discontinuity.</p></div></div>
+  <div class="callout"><b>Failure handling:</b> if Hall transitions are missing/illegal, the rotor fails to accelerate, or current exceeds a limit, abort startup, disable PWM and latch a diagnostic. Do not repeatedly retry without checking the motor, wiring, phase order, Hall supply and power stage.</div>
+  <div class="caption">Educational state-machine model only. It does not generate gate signals, model motor electromagnetic dynamics, validate a real Hall sequence or establish safe alignment current/dwell/ramp limits. Tune startup parameters on current-limited hardware with independent overcurrent protection.</div>
+ </div>
  <div class="visual"><div class="vhead"><span>02 / INTERACTIVE COMMUTATION TABLE</span><span id="stepStatus">STEP 1 OF 6</span></div>
  <svg viewBox="0 0 720 260" role="img" aria-label="Three phase inverter with high-side and low-side switches"><rect x="15" y="12" width="690" height="236" rx="12" fill="#041012" stroke="#17383d"/><text x="32" y="38" fill="#ff7b25" font-family="DM Mono" font-size="12">DC BUS +</text><text x="32" y="230" fill="#16e0c0" font-family="DM Mono" font-size="12">DC BUS −</text><path d="M80 48 H650 M80 214 H650" stroke="#617c7f" stroke-width="2"/><g id="phaseColumns"></g><g id="phaseLabels" fill="#dce9e9" font-family="DM Mono" font-size="13"><text x="185" y="28">PHASE A</text><text x="355" y="28">PHASE B</text><text x="525" y="28">PHASE C</text></g><text x="32" y="128" fill="#8ca3a6" font-family="DM Mono" font-size="10">INVERTER</text><text x="32" y="145" fill="#8ca3a6" font-family="DM Mono" font-size="10">LEGS</text></svg>
  <div class="sim-controls" id="stepButtons"></div>
+ <div class="visual" id="inverterBridgeLab" style="margin-top:12px">
+ <div class="vhead"><span>03 / SIX-MOSFET THREE-PHASE INVERTER</span><span id="bridgeStep">STEP 1 • HALL 001</span></div>
+ <p class="intro" style="font-size:12px;margin:0 0 10px">The active high-side switch feeds the source phase; the active low-side switch provides the return path from the sink phase. The third leg is not actively driven in this illustrative two-phase-on sequence.</p>
+ <svg viewBox="0 0 760 390" role="img" aria-label="Six MOSFET three-phase bridge inverter showing active high-side and low-side switches and current path" style="width:100%;height:auto;display:block;background:#030c0e;border-radius:10px">
+  <defs><marker id="bridgeArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#16e0c0"/></marker></defs>
+  <path d="M85 52 H690" stroke="#ff7b25" stroke-width="4"/><path d="M85 337 H690" stroke="#16e0c0" stroke-width="4"/>
+  <text x="22" y="48" fill="#ffad72" font-size="13" font-family="DM Mono">+DC</text><text x="22" y="342" fill="#16e0c0" font-size="13" font-family="DM Mono">−DC</text>
+  <g id="bridgeLegs"></g><g id="bridgeCurrentPath"></g>
+  <text x="190" y="374" fill="#9bb0b2" font-size="11" font-family="DM Mono">PHASE A</text><text x="375" y="374" fill="#9bb0b2" font-size="11" font-family="DM Mono">PHASE B</text><text x="560" y="374" fill="#9bb0b2" font-size="11" font-family="DM Mono">PHASE C</text>
+ </svg>
+ <div class="grid2" style="margin-top:10px"><div class="info"><b style="color:#41f58a">Green · High-side PWM</b><p>Selected upper MOSFET is PWM-switched to connect a phase to +DC.</p></div><div class="info"><b style="color:#ff7b25">Orange · Low-side return</b><p>Selected lower MOSFET conducts the return current toward −DC.</p></div></div>
+ <div class="caption">Conceptual ideal switching states only. Real gate drivers require complementary timing, dead time, interlocks, current recirculation paths and hardware overcurrent protection. Never turn on both MOSFETs in one leg simultaneously.</div>
+ </div>
+ <div class="visual" style="margin-top:12px">
+  <div class="vhead"><span>04 / BLDC OSCILLOSCOPE</span><span id="scopeSector">ELECTRICAL ANGLE 30°</span></div>
+  <p class="intro" style="font-size:12px;margin:0 0 8px">Three synchronized views across one electrical revolution: idealized trapezoidal back-EMF, six-step phase voltage states and two-phase conduction current. The cursor follows the selected commutation step or the running motor.</p>
+  <canvas id="labWaveCanvas" width="1040" height="500" style="display:block;width:100%;height:auto;background:#030c0e;border-radius:9px"></canvas>
+  <div class="caption">Conceptual normalized waveforms, not measured motor data. Back-EMF shape, phase order, voltage polarity and current ripple depend on the actual motor, wiring, load, DC bus and PWM strategy. PWM carrier ripple and switching dead time are intentionally omitted.</div>
+ </div>
  <div class="sim-readout"><div class="readout"><small>HALL STATE*</small><strong id="hallValue">001</strong></div><div class="readout"><small>SOURCE PHASE</small><strong id="sourceValue">A</strong></div><div class="readout"><small>SINK PHASE</small><strong id="sinkValue">B</strong></div><div class="readout"><small>FLOATING PHASE</small><strong id="floatValue">C</strong></div></div>
  <div class="caption">*Example Hall sequence only. Actual Hall states must be measured and mapped for the specific motor. Green = high-side PWM / positive drive; orange = low-side conduction / return path; grey = floating phase.</div></div>
  <h3>Illustrative six-step sequence</h3><div class="tablewrap"><table><thead><tr><th>Step</th><th>Example Hall</th><th>Source (+)</th><th>Sink (−)</th><th>Floating</th><th>Electrical sector</th></tr></thead><tbody id="commutationRows"></tbody></table></div>
@@ -196,6 +255,20 @@ Slower task / timer
  {name:"Fault management",meta:"FAULT DETECTION • STATE MACHINE • SAFE RESPONSE",tag:"RELIABILITY",html:`
  <h2>Fault management is a control feature.</h2><p class="intro">A motor drive must detect abnormal conditions, move to a defined safe state, record useful diagnostics and decide whether recovery is permitted. A fault flag alone is not a fault-management strategy.</p>
  <div class="grid2"><div class="info"><b>Overcurrent / short circuit</b><p>Fast hardware trip where available, plus firmware logging and latched shutdown. Do not rely only on a slow software loop for destructive faults.</p></div><div class="info"><b>Undervoltage / overvoltage</b><p>Monitor DC bus limits and coordinate shutdown or controlled derating with the power-stage constraints.</p></div><div class="info"><b>Hall / position sensor fault</b><p>Detect illegal Hall codes, missing transitions, implausible direction or timeout at commanded speed.</p></div><div class="info"><b>Stall / overload</b><p>Compare commanded operation with speed response and current behaviour using a time-qualified detection rule.</p></div><div class="info"><b>Overtemperature</b><p>Use measured temperature and defined derating/shutdown thresholds with hysteresis.</p></div><div class="info"><b>Gate-driver fault</b><p>Capture driver fault output/status and disable PWM through a safe hardware path.</p></div></div>
+ <div class="visual" id="faultInjectionLab" style="margin-top:16px">
+ <div class="vhead"><span>06 / FAULT-INJECTION &amp; SAFETY LAB</span><span id="faultStateBadge">READY • PWM DISABLED</span></div>
+ <h3 style="margin:0 0 6px">Inject a fault. Observe the firmware response.</h3>
+ <p class="intro" style="font-size:12px;margin:0 0 10px">Start the virtual drive, inject one fault, and inspect detection, shutdown, diagnostic capture and recovery policy. This is a software-state demonstration, not a hardware protection test.</p>
+ <div class="sim-controls"><button type="button" class="run-control" id="faultStart">▶ START DRIVE</button><button type="button" id="faultStop">■ STOP DRIVE</button><button type="button" id="faultReset">↺ RESET / CLEAR</button></div>
+ <div class="grid2">
+  <div class="info"><b>Inject fault condition</b><div class="sim-controls" style="margin-top:8px;display:flex;flex-wrap:wrap"><button type="button" data-fault="overcurrent">OVERCURRENT</button><button type="button" data-fault="hall">HALL FAILURE</button><button type="button" data-fault="stall">MOTOR STALL</button><button type="button" data-fault="undervoltage">UNDERVOLTAGE</button><button type="button" data-fault="overtemp">OVERTEMPERATURE</button><button type="button" data-fault="driver">GATE DRIVER</button></div></div>
+  <div class="info"><b>Virtual drive telemetry</b><div class="sim-readout" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="readout"><small>BUS VOLTAGE</small><strong id="faultBus">24.0 V</strong></div><div class="readout"><small>PHASE CURRENT</small><strong id="faultCurrent">2.0 A</strong></div><div class="readout"><small>MOTOR SPEED</small><strong id="faultRpm">1200 RPM</strong></div><div class="readout"><small>TEMPERATURE</small><strong id="faultTemp">42 °C</strong></div></div></div>
+ </div>
+ <div class="grid2"><div class="info"><b>Firmware state</b><p class="mono" id="faultFirmwareState">READY</p></div><div class="info"><b>PWM output</b><p class="mono" id="faultPwmState">DISABLED</p></div><div class="info"><b>Fault code</b><p class="mono" id="faultCode">NONE</p></div><div class="info"><b>Recovery policy</b><p class="mono" id="faultRecovery">No active fault</p></div></div>
+ <div class="info" style="margin-top:10px"><b>Diagnostic event log</b><div id="faultLog" class="code" style="min-height:74px;max-height:170px;overflow:auto;margin-top:8px">[00:00.000] Power-on self-test complete. Drive READY.</div></div>
+ <div class="callout" id="faultExplanation"><b>Safety behaviour:</b> Start the drive, then select a fault. The demonstration latches the fault and disables PWM. Reset is accepted only after the injected condition is removed.</div>
+ <div class="caption">Illustrative thresholds and responses only. Actual limits, debounce times, hardware trips, safe torque-off behaviour and restart rules must come from the motor, inverter, gate-driver and system safety requirements. Overcurrent and gate-driver trips should use independent hardware protection where available.</div>
+ </div>
  <h3>Example fault-state machine</h3><div class="code">INIT → SELF_TEST → READY → RUNNING<br>                       ↓<br>                  FAULT_DETECTED<br>                       ↓<br>                 PWM_DISABLED<br>                       ↓<br>                 FAULT_LATCHED<br>                       ↓<br>             RECOVERY_CHECK → READY</div>
  <p>Actual transitions should depend on fault severity. Some faults require immediate hardware shutdown and manual reset; others may allow a bounded retry after conditions return to a safe range.</p>
  <div class="callout"><b>Design rule:</b> separate fault detection, fault classification, safe response, diagnostic capture and recovery policy. Keep a fault code and timestamp/counter so the failure can be investigated later.</div>
@@ -219,7 +292,7 @@ const sequence=[
 let activeChapter=0,activeStep=0,playTimer=null;
 const $=id=>document.getElementById(id);
 function renderChapterList(){ $("chapterList").innerHTML=chapters.map((c,i)=>`<button class="chapter ${i===activeChapter?'active':''}" data-ch="${i}"><span class="chno">${String(i+1).padStart(2,'0')}</span><span><span class="chname">${c.name}</span><span class="chmeta">${c.tag}</span></span></button>`).join('');document.querySelectorAll('[data-ch]').forEach(b=>b.addEventListener('click',()=>selectChapter(Number(b.dataset.ch))));}
-function selectChapter(i){activeChapter=i;stopPlay();if(labStopFn)labStopFn();renderChapterList();$("chapterLabel").textContent=`CHAPTER ${String(i+1).padStart(2,'0')} / ${chapters[i].tag}`;$("chapterMeta").textContent=chapters[i].meta;$("article").innerHTML=chapters[i].html; if(i===1){renderCommutation();renderBLDCLab();}if(i===5)renderFOCSandbox();window.scrollTo({top:$("chapters").offsetTop-72,behavior:'smooth'});}
+function selectChapter(i){activeChapter=i;stopPlay();if(labStopFn)labStopFn();if(piLabStopFn)piLabStopFn();if(startupLabStopFn)startupLabStopFn();renderChapterList();$("chapterLabel").textContent=`CHAPTER ${String(i+1).padStart(2,'0')} / ${chapters[i].tag}`;$("chapterMeta").textContent=chapters[i].meta;$("article").innerHTML=chapters[i].html; if(i===1){renderCommutation();renderBLDCLab();renderPITuningLab();renderBLDCStartupLab();}if(i===6)renderFaultInjectionLab();if(i===5)renderFOCSandbox();if(i===7){renderEngineeringCalculator();renderMotorParameterLab();}window.scrollTo({top:$("chapters").offsetTop-72,behavior:'smooth'});}
 function renderCommutation(){
  $("stepButtons").innerHTML=sequence.map((s,i)=>`<button class="select-step ${i===activeStep?'active':''}" data-step="${i}">STEP ${i+1}</button>`).join('')+
   `<button class="run-control" id="autoPlayButton">▶ AUTO RUN</button><button class="pause-control" id="pausePlayButton">Ⅱ PAUSE</button>`;
@@ -229,6 +302,37 @@ function renderCommutation(){
  $("commutationRows").innerHTML=sequence.map((s,i)=>`<tr><td>${i+1}</td><td>${s.hall}</td><td>${s.src}</td><td>${s.sink}</td><td>${s.floating}</td><td>${s.sector}</td></tr>`).join('');
  updateCommutation();
 }
+function drawBLDCWaveforms(angleDeg,duty=0.5,current=2){
+ const canvas=$("labWaveCanvas");if(!canvas)return;
+ const g=canvas.getContext('2d'),w=1040,h=500;g.clearRect(0,0,w,h);g.fillStyle='#030c0e';g.fillRect(0,0,w,h);
+ const left=76,right=1010,plotW=right-left,colors=['#16e0c0','#ff7b25','#a78bfa'],names=['PHASE A','PHASE B','PHASE C'];
+ const rows=[{top:38,bottom:164,title:'BACK-EMF / NORMALIZED'}, {top:196,bottom:322,title:'PHASE VOLTAGE / IDEALIZED'}, {top:354,bottom:456,title:'PHASE CURRENT / IDEALIZED'}];
+ const wrap=a=>((a%360)+360)%360;
+ function trap(deg){let x=wrap(deg);if(x<30)return x/30;if(x<150)return 1;if(x<210)return 1-(x-150)/30;if(x<330)return -1;return -1+(x-330)/30;}
+ const phases=[0,-120,120];
+ rows.forEach((r,ri)=>{
+  g.strokeStyle='#19383d';g.lineWidth=1;for(let d=0;d<=360;d+=30){let x=left+plotW*d/360;g.beginPath();g.moveTo(x,r.top);g.lineTo(x,r.bottom);g.stroke()}
+  for(let k=0;k<=4;k++){let y=r.top+(r.bottom-r.top)*k/4;g.beginPath();g.moveTo(left,y);g.lineTo(right,y);g.stroke()}
+  g.fillStyle='#9bb0b2';g.font='11px monospace';g.fillText(r.title,12,r.top-9);
+  if(ri===0){g.fillStyle='#71898c';g.fillText('+1',42,r.top+8);g.fillText('0',48,(r.top+r.bottom)/2+4);g.fillText('−1',42,r.bottom)}
+  if(ri===1){g.fillStyle='#71898c';g.fillText('+V',42,r.top+8);g.fillText('0',48,(r.top+r.bottom)/2+4);g.fillText('−V',42,r.bottom)}
+  if(ri===2){g.fillStyle='#71898c';g.fillText('+I',42,r.top+8);g.fillText('0',48,(r.top+r.bottom)/2+4);g.fillText('−I',42,r.bottom)}
+  phases.forEach((shift,k)=>{
+   g.strokeStyle=colors[k];g.lineWidth=2;g.beginPath();
+   for(let d=0;d<=360;d+=2){let val=0;
+    if(ri===0) val=trap(d+shift);
+    else {let sector=Math.floor(wrap(d)/60),seq=sequence[sector],phase=names[k].slice(-1);if(ri===1)val=seq.src===phase?1:seq.sink===phase?-1:0;else val=seq.src===phase?1:seq.sink===phase?-1:0;}
+    let mid=(r.top+r.bottom)/2,amp=(r.bottom-r.top)*.40,y=mid-val*amp;let x=left+plotW*d/360;d===0?g.moveTo(x,y):g.lineTo(x,y);
+   }g.stroke();
+   g.fillStyle=colors[k];g.font='10px monospace';g.fillText(names[k],left+8+k*105,r.top+13);
+  });
+ });
+ // Cursor marks the current electrical angle across all three plots.
+ const a=wrap(angleDeg),cx=left+plotW*a/360;g.strokeStyle='#f4f7f7';g.lineWidth=1.5;g.setLineDash([5,5]);g.beginPath();g.moveTo(cx,rows[0].top);g.lineTo(cx,rows[2].bottom);g.stroke();g.setLineDash([]);g.fillStyle='#f4f7f7';g.font='11px monospace';g.fillText(Math.round(a)+'°',Math.min(right-35,cx+5),rows[0].top+25);
+ g.fillStyle='#8ba1a4';g.font='10px monospace';for(let d=0;d<=360;d+=60){let x=left+plotW*d/360;g.fillText(d+'°',x-10,485)}
+ const sector=Math.floor(a/60)%6;$('scopeSector').textContent=`SECTOR ${sector+1} • ${Math.round(a)}° • DUTY ${Math.round(duty*100)}% • I ${Number(current).toFixed(1)} A`;
+}
+
 function updateCommutation(){
  const s=sequence[activeStep];
  $("stepStatus").textContent=`STEP ${activeStep+1} OF 6`;
@@ -241,6 +345,23 @@ function updateCommutation(){
    markup+=`<g><rect x="${x[phase]-32}" y="63" width="64" height="50" rx="8" fill="#07191b" stroke="${hi}" stroke-width="${source?2:1}"/><text x="${x[phase]}" y="84" text-anchor="middle" fill="${hi}" font-family="DM Mono" font-size="10">HIGH</text><text x="${x[phase]}" y="100" text-anchor="middle" fill="${hi}" font-family="DM Mono" font-size="9">${source?'PWM ON':'OFF'}</text><rect x="${x[phase]-32}" y="148" width="64" height="50" rx="8" fill="#07191b" stroke="${lo}" stroke-width="${sink?2:1}"/><text x="${x[phase]}" y="169" text-anchor="middle" fill="${lo}" font-family="DM Mono" font-size="10">LOW</text><text x="${x[phase]}" y="185" text-anchor="middle" fill="${lo}" font-family="DM Mono" font-size="9">${sink?'ON':'OFF'}</text><path d="M${x[phase]} 113 V148" stroke="${node}" stroke-width="${source||sink?3:1.5}" stroke-dasharray="${floating?'3 4':'none'}"/><circle cx="${x[phase]}" cy="130" r="5" fill="${node}"/><text x="${x[phase]}" y="218" text-anchor="middle" fill="${floating?'#82979a':node}" font-family="DM Mono" font-size="11">${phase} ${source?'SOURCE':sink?'SINK':'FLOAT'}</text></g>`;
  });
  $("phaseColumns").innerHTML=markup;
+ updateInverterBridge(s);
+ drawBLDCWaveforms(activeStep*60+30,0.5,2);
+}
+
+function updateInverterBridge(step){
+ const host=$("bridgeLegs"),path=$("bridgeCurrentPath");if(!host||!path)return;
+ const centers={A:190,B:380,C:570};let html="";
+ ["A","B","C"].forEach(ph=>{
+  const x=centers[ph],isSource=step.src===ph,isSink=step.sink===ph,isFloat=step.floating===ph;
+  const upper=isSource,lower=isSink;
+  const upperStroke=upper?"#41f58a":"#385256",lowerStroke=lower?"#ff7b25":"#385256";
+  html+=`<g><path d="M${x} 52 V82 M${x} 148 V184 M${x} 218 V254 M${x} 320 V337" stroke="#60777a" stroke-width="2"/><rect x="${x-38}" y="82" width="76" height="66" rx="8" fill="${upper?'#123323':'#071719'}" stroke="${upperStroke}" stroke-width="${upper?3:1.5}"/><text x="${x}" y="106" text-anchor="middle" fill="${upper?'#8cffb0':'#91a5a8'}" font-family="DM Mono" font-size="13">Q${ph}H</text><text x="${x}" y="128" text-anchor="middle" fill="${upper?'#8cffb0':'#91a5a8'}" font-family="DM Mono" font-size="10">${upper?'PWM ON':'OFF'}</text><rect x="${x-38}" y="254" width="76" height="66" rx="8" fill="${lower?'#382013':'#071719'}" stroke="${lowerStroke}" stroke-width="${lower?3:1.5}"/><text x="${x}" y="278" text-anchor="middle" fill="${lower?'#ffb27b':'#91a5a8'}" font-family="DM Mono" font-size="13">Q${ph}L</text><text x="${x}" y="300" text-anchor="middle" fill="${lower?'#ffb27b':'#91a5a8'}" font-family="DM Mono" font-size="10">${lower?'ON':'OFF'}</text><circle cx="${x}" cy="201" r="8" fill="${isSource?'#41f58a':isSink?'#ff7b25':'#819699'}"/><path d="M${x} 184 V193 M${x} 209 V254" stroke="${isSource?'#41f58a':isSink?'#ff7b25':'#60777a'}" stroke-width="${isSource||isSink?4:2}"/><text x="${x}" y="238" text-anchor="middle" fill="${isFloat?'#a1b1b3':isSource?'#8cffb0':'#ffb27b'}" font-family="DM Mono" font-size="10">${isSource?'SOURCE':isSink?'SINK':'FLOAT'}</text></g>`;
+ });
+ host.innerHTML=html;
+ const sx=centers[step.src],tx=centers[step.sink];
+ path.innerHTML=`<path d="M85 52 H${sx} V82 M${sx} 148 V201 H${tx} V254 M${tx} 320 V337 H85" fill="none" stroke="#16e0c0" stroke-width="4" stroke-dasharray="9 6" marker-end="url(#bridgeArrow)" opacity=".95"/><text x="${(sx+tx)/2}" y="177" text-anchor="middle" fill="#16e0c0" font-family="DM Mono" font-size="11">MOTOR CURRENT →</text>`;
+ $("bridgeStep").textContent=`STEP ${sequence.indexOf(step)+1} • HALL ${step.hall}`;
 }
 
 let labFrame=null,labLast=0,labRunning=false,labStopFn=null,labState={rpm:0,angle:0,current:0,duty:0,integral:0,time:0,history:[]};
@@ -262,13 +383,213 @@ function renderBLDCLab(){
  function drawSpeed(){const w=1040,h=250;grid(sc,w,h);const arr=labState.speedHistory.slice(-180),max=Math.max(500,Number(target.value)*1.2);sc.strokeStyle='#ff7b25';sc.lineWidth=2;sc.setLineDash([7,5]);sc.beginPath();sc.moveTo(35,h-30-(Number(target.value)/max)*(h-65));sc.lineTo(w-12,h-30-(Number(target.value)/max)*(h-65));sc.stroke();sc.setLineDash([]);sc.strokeStyle='#16e0c0';sc.lineWidth=2.5;sc.beginPath();arr.forEach((v,i)=>{let x=35+i*(w-55)/179,y=h-30-(v/max)*(h-65);i?sc.lineTo(x,y):sc.moveTo(x,y)});sc.stroke();sc.fillStyle='#ffad72';sc.font='12px monospace';sc.fillText('REFERENCE',42,22);sc.fillStyle='#16e0c0';sc.fillText('MEASURED',150,22);sc.fillStyle='#8ba1a4';sc.fillText('RPM',w-50,22)}
  function update(dt){const ref=Number(target.value),loadNm=Number(load.value)/100;const err=ref-labState.rpm;labState.integral=Math.max(-3000,Math.min(3000,labState.integral+err*dt));let demand=.00042*err+.000035*labState.integral;labState.duty=Math.max(0,Math.min(.92,demand));const electricalSpeed=labState.rpm*4*2*Math.PI/60;const bemf=electricalSpeed*.018;const voltage=labState.duty*24;const desiredCurrent=Math.max(0,Math.min(8,(voltage-bemf)/1.4));labState.current+=(desiredCurrent-labState.current)*Math.min(1,dt*18);const torque=.055*labState.current;const accel=(torque-loadNm-.0007*labState.rpm)/.018;labState.rpm=Math.max(0,Math.min(3600,labState.rpm+accel*dt*60));labState.angle=(labState.angle+labState.rpm*2*Math.PI/60*dt)%(Math.PI*2);labState.time+=dt;
   const sector=Math.floor(((labState.angle*4)%(Math.PI*2))/(Math.PI/3))%6,src=['A','A','B','B','C','C'][sector],sink=['B','C','C','A','A','B'][sector];let cur=[0,0,0];cur['ABC'.indexOf(src)]=labState.current;cur['ABC'.indexOf(sink)]=-labState.current;labState.history.push(cur);if(labState.history.length>180)labState.history.shift();labState.speedHistory.push(labState.rpm);if(labState.speedHistory.length>300)labState.speedHistory.shift();
-  $('labRpm').textContent=Math.round(labState.rpm)+' RPM';$('labCurrent').textContent=labState.current.toFixed(2)+' A';$('labHall').textContent=hall[sector];$('labDuty').textContent=Math.round(labState.duty*100)+'%';drawMotor();drawCurrents();drawSpeed();
+  $('labRpm').textContent=Math.round(labState.rpm)+' RPM';$('labCurrent').textContent=labState.current.toFixed(2)+' A';$('labHall').textContent=hall[sector];$('labDuty').textContent=Math.round(labState.duty*100)+'%';updateInverterBridge(sequence[sector]);drawBLDCWaveforms(labState.angle*4*180/Math.PI,labState.duty,labState.current);drawMotor();drawCurrents();drawSpeed();
  }
  function frame(ts){if(!labRunning)return;let dt=labLast?(ts-labLast)/1000:0.016;labLast=ts;dt=Math.min(.05,Math.max(.001,dt));update(dt);labFrame=requestAnimationFrame(frame)}
  function start(){if(labRunning)return;labRunning=true;labLast=0;$('labRunState').textContent='● SIMULATION RUNNING';labFrame=requestAnimationFrame(frame)}
  function pause(){labRunning=false;if(labFrame)cancelAnimationFrame(labFrame);labFrame=null;$('labRunState').textContent='SIMULATION PAUSED'}
- function reset(){pause();labState={rpm:0,angle:0,current:0,duty:0,integral:0,time:0,history:[],speedHistory:[],maxCurrent:8};drawMotor();drawCurrents();drawSpeed();$('labRpm').textContent='0 RPM';$('labCurrent').textContent='0.00 A';$('labHall').textContent='001';$('labDuty').textContent='0%'}
+ function reset(){pause();labState={rpm:0,angle:0,current:0,duty:0,integral:0,time:0,history:[],speedHistory:[],maxCurrent:8};drawMotor();drawCurrents();drawSpeed();$('labRpm').textContent='0 RPM';$('labCurrent').textContent='0.00 A';$('labHall').textContent='001';$('labDuty').textContent='0%';drawBLDCWaveforms(activeStep*60+30,0,0)}
  target.addEventListener('input',valueLabels);load.addEventListener('input',valueLabels);$('labStart').addEventListener('click',start);$('labPause').addEventListener('click',pause);$('labReset').addEventListener('click',reset);labStopFn=pause;valueLabels();reset();
+}
+
+let piLabStopFn=null;
+function renderPITuningLab(){
+ const canvas=$('piSpeedCanvas');if(!canvas)return;
+ const g=canvas.getContext('2d'),w=1040,h=340;
+ const ids=['piReference','piBaseLoad','piKp','piKi'];
+ const el=id=>$(id),num=id=>Number(el(id).value);
+ let running=false,raf=null,last=0,simTime=0,rpm=0,integral=0,duty=0,loadStep=false,loadNm=.2;
+ let history=[],peak=0,settledAt=null,inBandTime=0,stepStart=0,stepReference=1500;
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ function labels(){
+  $('piReferenceVal').textContent=num('piReference')+' RPM';$('piBaseLoadVal').textContent=(num('piBaseLoad')/100).toFixed(2)+' N·m';
+  $('piKpVal').textContent=num('piKp').toFixed(5);$('piKiVal').textContent=num('piKi').toFixed(4);
+  if(!running){$('piLoadNow').textContent=(loadNm).toFixed(2)+' N·m';}
+ }
+ function draw(){
+  g.clearRect(0,0,w,h);g.fillStyle='#030c0e';g.fillRect(0,0,w,h);
+  const left=64,right=1018,top=28,bottom=294,ref=num('piReference'),max=Math.max(1000,ref*1.25,peak*1.08);
+  g.strokeStyle='#17383d';g.lineWidth=1;
+  for(let i=0;i<=5;i++){let y=top+(bottom-top)*i/5;g.beginPath();g.moveTo(left,y);g.lineTo(right,y);g.stroke();g.fillStyle='#71898c';g.font='10px monospace';g.fillText(Math.round(max*(1-i/5)),8,y+4)}
+  for(let i=0;i<=10;i++){let x=left+(right-left)*i/10;g.beginPath();g.moveTo(x,top);g.lineTo(x,bottom);g.stroke();g.fillStyle='#71898c';g.fillText((simTime*(i/10)).toFixed(1)+'s',x-12,316)}
+  const ry=bottom-ref/max*(bottom-top);g.strokeStyle='#ff7b25';g.setLineDash([8,5]);g.lineWidth=2;g.beginPath();g.moveTo(left,ry);g.lineTo(right,ry);g.stroke();g.setLineDash([]);
+  if(history.length>1){g.strokeStyle='#16e0c0';g.lineWidth=2.5;g.beginPath();history.forEach((v,i)=>{let x=left+i*(right-left)/299,y=bottom-clamp(v/max,0,1.15)*(bottom-top);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}
+  g.fillStyle='#ffad72';g.font='11px monospace';g.fillText('REFERENCE',left+8,18);g.fillStyle='#16e0c0';g.fillText('MEASURED SPEED',left+120,18);g.fillStyle='#8ba1a4';g.fillText('TIME / s',right-55,333);
+ }
+ function updateMetrics(err){
+  $('piMeasured').textContent=Math.round(rpm)+' RPM';$('piOutput').textContent=(duty*100).toFixed(1)+'%';$('piLoadNow').textContent=loadNm.toFixed(2)+' N·m';$('piError').textContent=Math.round(err)+' RPM';$('piIntegral').textContent=integral.toFixed(4);
+  const overshoot=stepReference>0?Math.max(0,(peak-stepReference)/stepReference*100):0;$('piOvershoot').textContent=overshoot.toFixed(1)+'%';$('piSettling').textContent=settledAt===null?'Not settled':settledAt.toFixed(2)+' s';$('piSteady').textContent=err.toFixed(1)+' RPM';
+ }
+ function tick(dt){
+  const ref=num('piReference'),kp=num('piKp'),ki=num('piKi');loadNm=num('piBaseLoad')/100+(loadStep?.35:0);
+  const error=ref-rpm,raw=kp*error+integral,unsat=raw,limited=clamp(unsat,0,1);
+  // Conditional integration: integrate only when unsaturated or when error drives output back from saturation.
+  if((unsat>=0&&unsat<=1)||(unsat>1&&error<0)||(unsat<0&&error>0))integral+=ki*error*dt;
+  integral=clamp(integral,-.5,1.5);duty=clamp(kp*error+integral,0,1);
+  // First-order averaged motor speed plant: 3600 RPM at full duty, with load and viscous speed droop.
+  const motorTarget=Math.max(0,3600*duty-900*loadNm-.0007*rpm*3600);
+  const tau=.42;rpm+=((motorTarget-rpm)/tau)*dt;rpm=clamp(rpm,0,3800);simTime+=dt;
+  peak=Math.max(peak,rpm);const band=Math.max(20,stepReference*.02);
+  if(Math.abs(rpm-stepReference)<=band){inBandTime+=dt;if(settledAt===null&&inBandTime>=.5)settledAt=simTime-.5;}else inBandTime=0;
+  history.push(rpm);if(history.length>300)history.shift();updateMetrics(ref-rpm);draw();
+ }
+ function frame(ts){if(!running)return;let dt=last?(ts-last)/1000:.016;last=ts;dt=clamp(dt,.001,.04);tick(dt);raf=requestAnimationFrame(frame)}
+ function start(){if(running)return;running=true;last=0;$('piLabStatus').textContent='● SIMULATION RUNNING';raf=requestAnimationFrame(frame)}
+ function pause(){running=false;if(raf)cancelAnimationFrame(raf);raf=null;$('piLabStatus').textContent='READY • PAUSED'}
+ function reset(){pause();simTime=0;rpm=0;integral=0;duty=0;loadStep=false;loadNm=num('piBaseLoad')/100;history=[];peak=0;settledAt=null;inBandTime=0;stepStart=0;stepReference=num('piReference');$('piLoadStep').textContent='⚡ APPLY LOAD STEP';updateMetrics(num('piReference'));draw()}
+ function applyLoad(){loadStep=!loadStep;$('piLoadStep').textContent=loadStep?'↩ REMOVE LOAD STEP':'⚡ APPLY LOAD STEP';if(running){settledAt=null;inBandTime=0}}
+ ids.forEach(id=>el(id).addEventListener('input',()=>{labels();if(id==='piReference'){stepReference=num('piReference');peak=rpm;settledAt=null;inBandTime=0;}}));
+ $('piRun').addEventListener('click',start);$('piPause').addEventListener('click',pause);$('piReset').addEventListener('click',reset);$('piLoadStep').addEventListener('click',applyLoad);
+ piLabStopFn=pause;labels();reset();
+}
+
+let startupLabStopFn=null;
+function renderBLDCStartupLab(){
+ const $=id=>document.getElementById(id);if(!$('startupRun'))return;
+ let running=false,raf=null,last=0,elapsed=0,stage=0,angle=0,speed=0,failed=false;
+ const names=['PRECHECK','ROTOR ALIGNMENT','OPEN-LOOP RAMP','HALL VALIDATION','CLOSED-LOOP TAKEOVER','RUNNING'];
+ const durations=[1.0,2.5,6.0,1.8,1.0,Infinity];
+ function message(t){$('startupMessage').textContent=t;}
+ function paint(){
+  $('startupStage').textContent=failed?'FAULT LATCHED':names[stage];$('startupSpeed').textContent=Math.round(speed)+' RPM';$('startupAngle').textContent=Math.round((angle*180/Math.PI)%360)+'°';
+  $('startupHall').textContent=stage<3?'NOT VALIDATED':stage===3?'CHECKING SEQUENCE':stage>=4?'VALID • FORWARD':'—';
+  $('startupStatus').textContent=failed?'● PWM DISABLED • FAULT':running?'● STARTUP SEQUENCE ACTIVE':stage===5?'● CLOSED-LOOP READY':'READY • DRIVE DISABLED';
+  $('startupProgress').style.width=(stage===5?100:Math.min(100,(stage+Math.min(1,elapsed/durations[stage]))/6*100))+'%';
+  document.querySelectorAll('[data-start-step]').forEach(el=>{const i=Number(el.dataset.startStep);el.style.borderColor=i===stage?'#16e0c0':i<stage?'#2c765d':'var(--line)';el.style.background=i===stage?'#0b2929':i<stage?'#0a211b':'#081416';el.style.opacity=i>stage?'0.65':'1';});
+ }
+ function stop(){running=false;if(raf)cancelAnimationFrame(raf);raf=null;$('startupPause').textContent='Ⅱ PAUSE';paint();}
+ function trip(reason){failed=true;running=false;if(raf)cancelAnimationFrame(raf);raf=null;message('STARTUP ABORTED — '+reason+'. PWM disabled and fault latched. Inspect the cause before reset.');paint();}
+ function enterStage(i){stage=i;elapsed=0;if(i===0)message('Prechecks passed: DC bus and gate-driver status assumed healthy in this model.');if(i===1)message('Alignment: apply a limited stationary stator vector; wait for rotor settling.');if(i===2)message('Open-loop ramp: increase electrical frequency and advance commanded angle smoothly.');if(i===3)message('Hall validation: confirm legal codes and expected transition order before takeover.');if(i===4)message('Takeover: initialize the Hall sector and transfer commutation with a controlled duty handoff.');if(i===5){message('Startup successful. Hall-based six-step commutation is now the selected control mode.');stop();}}
+ function tick(dt){elapsed+=dt;const fault=$('startupFailure').value;
+  if(stage===1){angle=0;speed=0;if(fault==='overcurrent'&&elapsed>.6){trip('F001 overcurrent detected during alignment');return;}}
+  if(stage===2){const ramp=Number($('startupRamp').value);speed=Math.min(900,speed+ramp*dt);angle=(angle+Math.max(8,speed*4*2*Math.PI/60)*dt)%(Math.PI*2);if(fault==='stall'&&elapsed>2.0){trip('F003 insufficient acceleration / rotor stall');return;}}
+  if(stage===3){if(fault==='nohall'&&elapsed>.7){trip('F002 no Hall transitions detected');return;}if(fault==='illegal'&&elapsed>.7){trip('F002 illegal Hall state 000 / 111');return;}}
+  if(elapsed>=durations[stage]){if(stage===0)enterStage(1);else if(stage===1)enterStage(2);else if(stage===2)enterStage(3);else if(stage===3)enterStage(4);else if(stage===4)enterStage(5);}
+  paint();
+ }
+ function frame(ts){if(!running)return;let dt=last?(ts-last)/1000:.016;last=ts;tick(Math.min(.05,Math.max(.001,dt)));if(running)raf=requestAnimationFrame(frame);}
+ function start(){if(running||failed||stage===5)return;running=true;last=0;$('startupPause').textContent='Ⅱ PAUSE';raf=requestAnimationFrame(frame);paint();}
+ function reset(){stop();elapsed=0;stage=0;angle=0;speed=0;failed=false;message('Precheck complete. Start the sequence to begin rotor alignment.');paint();}
+ $('startupRun').addEventListener('click',start);$('startupPause').addEventListener('click',stop);$('startupReset').addEventListener('click',reset);$('startupRamp').addEventListener('input',()=>$('startupRampVal').textContent=$('startupRamp').value+' RPM/s');
+ startupLabStopFn=stop;reset();
+}
+
+let faultLabStopFn=null;
+function renderFaultInjectionLab(){
+ const $id=id=>document.getElementById(id);let running=false,latched=false,activeFault=null,logLines=['[00:00.000] Power-on self-test complete. Drive READY.'];
+ let telemetry={bus:24,current:2,rpm:1200,temp:42};
+ const faults={
+  overcurrent:{code:'F001',name:'OVERCURRENT',bus:24,current:18,rpm:0,temp:43,severity:'CRITICAL',policy:'Latched shutdown; inspect power stage before reset.',why:'Current exceeded the configured illustrative trip threshold. A fast hardware comparator / driver trip is preferred over software-only detection.'},
+  hall:{code:'F002',name:'HALL SENSOR FAILURE',bus:24,current:1.1,rpm:0,temp:42,severity:'LATCHED',policy:'Stop commutation; inspect Hall supply, wiring and sequence.',why:'Illegal or missing Hall transitions detected. Firmware should validate legal states and transition timing.'},
+  stall:{code:'F003',name:'MOTOR STALL',bus:24,current:8.5,rpm:0,temp:44,severity:'LATCHED',policy:'Disable drive; remove mechanical obstruction before reset.',why:'Commanded operation with insufficient speed and elevated current for a qualified time window indicates possible stall / overload.'},
+  undervoltage:{code:'F004',name:'DC BUS UNDERVOLTAGE',bus:15.5,current:1.2,rpm:0,temp:42,severity:'LATCHED',policy:'Disable PWM; verify supply and DC-link integrity.',why:'DC bus fell below the illustrative operating threshold. Real drives should coordinate derating or shutdown with bus and gate-driver limits.'},
+  overtemp:{code:'F005',name:'OVERTEMPERATURE',bus:24,current:1.5,rpm:0,temp:105,severity:'LATCHED',policy:'Disable or derate according to validated thermal limits; cool before reset.',why:'Temperature exceeded the illustrative shutdown threshold. Real firmware should use sensor plausibility checks and hysteresis.'},
+  driver:{code:'F006',name:'GATE-DRIVER FAULT',bus:24,current:0,rpm:0,temp:42,severity:'HARDWARE TRIP',policy:'Hardware disable; inspect driver status and fault pin before reset.',why:'Gate-driver fault output asserted. PWM must be forced safe through a hardware path and driver status captured.'}
+ };
+ function stamp(){let ms=Math.floor(performance.now()%600000);return `[${String(Math.floor(ms/60000)).padStart(2,'0')}:${String(Math.floor(ms/1000)%60).padStart(2,'0')}.${String(ms%1000).padStart(3,'0')}]`}
+ function log(msg){logLines.push(stamp()+' '+msg);if(logLines.length>12)logLines.shift();$id('faultLog').textContent=logLines.join('\n')}
+ function paint(){
+  $id('faultStateBadge').textContent=latched?'FAULT LATCHED • PWM DISABLED':running?'RUNNING • PWM ENABLED':'READY • PWM DISABLED';
+  $id('faultFirmwareState').textContent=latched?'FAULT_LATCHED':running?'RUNNING':'READY';$id('faultPwmState').textContent=running&&!latched?'ENABLED':'DISABLED';
+  $id('faultCode').textContent=activeFault?faults[activeFault].code+' • '+faults[activeFault].name:'NONE';
+  $id('faultRecovery').textContent=activeFault?faults[activeFault].policy:'No active fault';
+  $id('faultBus').textContent=telemetry.bus.toFixed(1)+' V';$id('faultCurrent').textContent=telemetry.current.toFixed(1)+' A';$id('faultRpm').textContent=Math.round(telemetry.rpm)+' RPM';$id('faultTemp').textContent=Math.round(telemetry.temp)+' °C';
+  $id('faultExplanation').innerHTML=activeFault?'<b>'+faults[activeFault].severity+' — '+faults[activeFault].name+':</b> '+faults[activeFault].why:'<b>Safety behaviour:</b> Start the drive, then select a fault. The demonstration latches the fault and disables PWM. Reset is accepted only after the injected condition is removed.';
+ }
+ function start(){if(latched){log('Start rejected: fault remains latched.');return}running=true;telemetry={bus:24,current:2,rpm:1200,temp:42};log('Drive enabled. PWM output ENABLED.');paint()}
+ function stop(){running=false;telemetry.rpm=0;log('Normal stop requested. PWM output DISABLED.');paint()}
+ function inject(key){if(!running||latched){log('Fault injection rejected: start drive first and clear existing fault.');return}activeFault=key;latched=true;running=false;telemetry={bus:faults[key].bus,current:faults[key].current,rpm:faults[key].rpm,temp:faults[key].temp};log('FAULT DETECTED '+faults[key].code+' ('+faults[key].name+').');log('PWM DISABLED; fault snapshot captured; state → FAULT_LATCHED.');paint()}
+ function reset(){if(!latched){running=false;log('Drive returned to READY.');paint();return}if(activeFault){log('Reset blocked: injected fault condition must be removed and system checks passed.');return}}
+ // Acknowledge/clear is a deliberate second action: user removes the simulated condition then confirms reset.
+ function clearAndReset(){if(!latched){running=false;paint();return}log('Simulated fault condition removed; recovery checks passed.');activeFault=null;latched=false;running=false;telemetry={bus:24,current:0,rpm:0,temp:42};log('Fault cleared by operator reset. State → READY; PWM remains DISABLED.');paint()}
+ $id('faultStart').addEventListener('click',start);$id('faultStop').addEventListener('click',stop);$id('faultReset').addEventListener('click',clearAndReset);
+ document.querySelectorAll('[data-fault]').forEach(b=>b.addEventListener('click',()=>inject(b.dataset.fault)));
+ faultLabStopFn=()=>{};paint();
+}
+
+function renderEngineeringCalculator(){
+ const host=document.getElementById('article');
+ host.insertAdjacentHTML('beforeend',`
+ <h3>Engineering Calculator Lab</h3>
+ <p class="intro">Quick calculations for motor-control firmware and bench setup. Change the inputs to calculate the related engineering values live.</p>
+ <div class="visual" id="engineeringCalculator">
+  <div class="vhead"><span>ENGINEERING TOOLBOX / LIVE CALCULATORS</span><span>SI UNITS</span></div>
+  <div class="grid2">
+   <div class="info"><b>1 / RPM ↔ electrical frequency</b><label>Mechanical speed (RPM)<input id="ecRpm" type="number" min="0" step="10" value="1500" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label><label>Pole pairs<input id="ecPoles" type="number" min="1" step="1" value="4" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label><p class="mono" id="ecFreq">Electrical frequency: —</p></div>
+   <div class="info"><b>2 / Encoder speed</b><label>Encoder pulses per revolution<input id="ecPpr" type="number" min="1" step="1" value="24" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label><label>Measured pulse frequency (Hz)<input id="ecPulseHz" type="number" min="0" step="1" value="600" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label><p class="mono" id="ecEncoder">Speed: —</p><p class="caption">Confirm whether your encoder specification is PPR, CPR, or counts after quadrature decoding.</p></div>
+   <div class="info"><b>3 / PWM timer period</b><label>Timer clock (MHz)<input id="ecClock" type="number" min="0.001" step="0.1" value="48" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label><label>PWM frequency (kHz)<input id="ecPwm" type="number" min="0.001" step="0.1" value="19" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label><p class="mono" id="ecTimer">Timer counts: —</p><p class="caption">Up-count estimate: ARR + 1 = timer clock / PWM frequency. Center-aligned modes may use a different factor.</p></div>
+   <div class="info"><b>4 / Shunt current measurement</b><label>ADC code (12-bit)<input id="ecAdc" type="number" min="0" max="4095" step="1" value="2048" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label><label>ADC reference (V)<input id="ecVref" type="number" min="0.001" step="0.1" value="3.3" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label><label>Shunt resistance (mΩ)<input id="ecShunt" type="number" min="0.001" step="0.1" value="10" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label><label>Amplifier gain (V/V)<input id="ecGain" type="number" min="0.001" step="0.1" value="20" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label><p class="mono" id="ecCurrent">Input current: —</p></div>
+   <div class="info"><b>5 / Mechanical ↔ electrical angle</b><label>Mechanical angle (degrees)<input id="ecMechAngle" type="number" step="1" value="45" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label><label>Pole pairs<input id="ecAnglePoles" type="number" min="1" step="1" value="4" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label><p class="mono" id="ecAngle">Electrical angle: —</p></div>
+   <div class="info"><b>6 / DC bus duty estimate</b><label>Target phase voltage (V, peak)<input id="ecPhaseV" type="number" min="0" step="0.1" value="12" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label><label>DC bus voltage (V)<input id="ecBus" type="number" min="0.001" step="0.1" value="24" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label><p class="mono" id="ecDuty">Ideal duty estimate: —</p><p class="caption">Simple pole-to-bus ratio only; not a substitute for SVPWM or topology-specific modulation calculations.</p></div>
+  </div>
+  <div class="callout"><b>Calculation notes:</b> These are idealized engineering estimates. Check encoder decoding mode, timer counting mode, ADC offset/topology, amplifier output offset, current direction and modulation strategy before using a result in firmware.</div>
+ </div>`);
+ const n=id=>Number(document.getElementById(id).value),fmt=(v,d=3)=>Number.isFinite(v)?v.toFixed(d):'—';
+ const update=()=>{
+  let rpm=n('ecRpm'),pp=n('ecPoles'),ppr=n('ecPpr'),hz=n('ecPulseHz'),clk=n('ecClock'),pwm=n('ecPwm'),adc=n('ecAdc'),vref=n('ecVref'),shunt=n('ecShunt'),gain=n('ecGain'),ma=n('ecMechAngle'),app=n('ecAnglePoles'),phase=n('ecPhaseV'),bus=n('ecBus');
+  document.getElementById('ecFreq').textContent=`Electrical frequency: ${fmt(rpm*pp/60,2)} Hz`;
+  document.getElementById('ecEncoder').textContent=`Speed: ${fmt(hz/ppr*60,1)} RPM`;
+  document.getElementById('ecTimer').textContent=`Timer counts: ${clk>0&&pwm>0?fmt(clk*1000/pwm,2):'—'} counts (ARR ≈ counts − 1)`;
+  document.getElementById('ecCurrent').textContent=`Input current: ${shunt>0&&gain>0?fmt(adc*vref/4095/(shunt/1000*gain),3):'—'} A`;
+  document.getElementById('ecAngle').textContent=`Electrical angle: ${fmt((((ma*app)%360)+360)%360,1)}°`;
+  document.getElementById('ecDuty').textContent=`Ideal duty estimate: ${bus>0?fmt(phase/bus*100,1):'—'}%`;
+ };
+ document.getElementById('engineeringCalculator').querySelectorAll('input').forEach(el=>el.addEventListener('input',update));update();
+}
+
+function renderMotorParameterLab(){
+ const host=document.getElementById('article');
+ host.insertAdjacentHTML('beforeend',`
+ <h3>Motor Parameter Identification Lab</h3>
+ <p class="intro">Estimate key motor parameters from simplified bench measurements. Enter measured values to calculate winding resistance, inductance, back-EMF constant, torque constant and rotor/load inertia.</p>
+ <div class="visual" id="motorParameterLab">
+  <div class="vhead"><span>BENCH TOOLBOX / PARAMETER ESTIMATION</span><span>MEASURED INPUTS → ESTIMATES</span></div>
+  <div class="grid2">
+   <div class="info"><b>1 / Winding resistance (R)</b>
+    <label>Applied DC test voltage (V)<input id="mpRVolt" type="number" min="0" step="0.01" value="2" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label>
+    <label>Measured steady current (A)<input id="mpRCurrent" type="number" min="0.001" step="0.01" value="1" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label>
+    <p class="mono" id="mpResistance">Estimated test-path resistance: —</p><p class="caption">V/I gives the resistance of the complete energized test path. For a three-phase motor, identify the exact terminal connection and derive phase resistance from the winding topology.</p>
+   </div>
+   <div class="info"><b>2 / Winding inductance (L)</b>
+    <label>Estimated winding resistance (Ω)<input id="mpLResistance" type="number" min="0.0001" step="0.01" value="2" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label>
+    <label>Current rise time (ms)<input id="mpLTime" type="number" min="0.001" step="0.1" value="5" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label>
+    <label>Measured current / final steady current<input id="mpLRatio" type="number" min="0.001" max="0.99" step="0.01" value="0.632" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label>
+    <p class="mono" id="mpInductance">Estimated inductance: —</p><p class="caption">Uses the RL step response: L = −R·t / ln(1 − i/I∞). Assumes a stationary rotor, a voltage step and a single equivalent RL winding.</p>
+   </div>
+   <div class="info"><b>3 / Back-EMF constant (Ke)</b>
+    <label>Measured line-to-line RMS voltage (V)<input id="mpKeVolt" type="number" min="0" step="0.1" value="12" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label>
+    <label>Mechanical speed (RPM)<input id="mpKeRpm" type="number" min="0.001" step="10" value="1000" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label>
+    <p class="mono" id="mpKe">Ke: —</p><p class="caption">Reports line-to-line RMS V per krpm for the entered measurement. This is not interchangeable with phase peak, phase RMS or rad/s-based constants without conversion.</p>
+   </div>
+   <div class="info"><b>4 / Torque constant (Kt)</b>
+    <label>Measured shaft torque (N·m)<input id="mpKtTorque" type="number" min="0" step="0.01" value="0.5" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label>
+    <label>Corresponding measured current (A)<input id="mpKtCurrent" type="number" min="0.001" step="0.01" value="2" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label>
+    <p class="mono" id="mpKt">Apparent torque/current ratio: —</p><p class="caption">Torque/current ratio is meaningful only when the current definition is stated (q-axis, phase peak, phase RMS or DC bus) and losses/measurement conditions are considered.</p>
+   </div>
+   <div class="info"><b>5 / Equivalent inertia (J)</b>
+    <label>Net accelerating torque (N·m)<input id="mpJTorque" type="number" step="0.01" value="0.4" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label>
+    <label>Angular acceleration (rad/s²)<input id="mpJAccel" type="number" min="0.001" step="0.1" value="20" style="width:100%;margin-top:7px;padding:9px;background:#02090a;color:#edf7f7;border:1px solid #345257;border-radius:7px"></label>
+    <p class="mono" id="mpInertia">Equivalent inertia: —</p><p class="caption">J = Tnet/α. Net torque must already account for load torque, friction and other losses; the result includes any mechanically coupled load.</p>
+   </div>
+   <div class="info"><b>Parameter checklist</b><p>Record motor temperature, connection (star/delta), measurement instrument, current convention, rotor condition, test speed and uncertainty. Repeat measurements and compare across phases.</p><p class="mono" style="color:var(--cyan)">R • L • Ke • Kt • J</p></div>
+  </div>
+  <div class="callout"><b>Safety and accuracy:</b> Use a current-limited supply for resistance/inductance tests and avoid prolonged locked-rotor energization. Use a suitable dynamometer and guarded setup for torque tests. These estimators are educational; validate parameter definitions and measurement methods against the motor datasheet and test procedure.</div>
+ </div>`);
+ const n=id=>Number(document.getElementById(id).value),fmt=(v,d=4)=>Number.isFinite(v)?v.toFixed(d):'—';
+ const update=()=>{
+  const rv=n('mpRVolt'),ri=n('mpRCurrent');
+  const lr=n('mpLResistance'),lt=n('mpLTime')/1000,ratio=n('mpLRatio');
+  const kv=n('mpKeVolt'),kr=n('mpKeRpm');
+  const torque=n('mpKtTorque'),current=n('mpKtCurrent');
+  const jt=n('mpJTorque'),alpha=n('mpJAccel');
+  document.getElementById('mpResistance').textContent=`Estimated test-path resistance: ${ri>0?fmt(rv/ri*1000,2)+' mΩ':'—'}`;
+  const inductance=lr>0&&lt>0&&ratio>0&&ratio<1?-(lr*lt)/Math.log(1-ratio):NaN;
+  document.getElementById('mpInductance').textContent=`Estimated inductance: ${Number.isFinite(inductance)?fmt(inductance*1000,3)+' mH':'—'}`;
+  document.getElementById('mpKe').textContent=`Ke: ${kr>0?fmt(kv/(kr/1000),3)+' V line-line RMS / krpm':'—'}`;
+  document.getElementById('mpKt').textContent=`Apparent torque/current ratio: ${current>0?fmt(torque/current,4)+' N·m/A':'—'}`;
+  document.getElementById('mpInertia').textContent=`Equivalent inertia: ${alpha>0?fmt(jt/alpha,6)+' kg·m²':'—'}`;
+ };
+ document.getElementById('motorParameterLab').querySelectorAll('input').forEach(el=>el.addEventListener('input',update));update();
 }
 
 function renderFOCSandbox(){
