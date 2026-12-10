@@ -736,6 +736,34 @@ nav{background:rgba(0,0,0,.78) !important;}
 .l2-callout{border-left:3px solid var(--cyan);padding:13px 16px;background:rgba(22,224,192,.045);margin:20px 0;color:#c4d0d1}.l2-callout strong{color:#eff7f7}
 @media(max-width:800px){.l2-map{grid-template-columns:1fr}.l2-region.flash{grid-column:auto}.l2-flow{grid-template-columns:1fr}.l2-flow .fstep:not(:last-child)::after{content:'↓';right:50%;top:auto;bottom:-16px;transform:translateX(50%)}.l2-variable-table{display:block;overflow-x:auto;white-space:nowrap}}
 
+
+/* Motor Control Engineering featured hub */
+.motor-hub-card{
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);
+  gap:28px;align-items:center;margin:0 0 22px;padding:clamp(22px,4vw,42px);
+  border:1px solid rgba(22,224,192,.28);border-radius:22px;overflow:hidden;
+  background:radial-gradient(circle at 78% 45%,rgba(22,224,192,.10),transparent 34%),
+             linear-gradient(120deg,#081214,#05090a 72%);
+  transition:.3s;position:relative
+}
+.motor-hub-card:hover{transform:translateY(-4px);border-color:var(--cyan);box-shadow:0 25px 70px rgba(0,0,0,.3)}
+.motor-hub-copy{position:relative;z-index:2}
+.motor-hub-copy h3{font-size:clamp(34px,5vw,58px);line-height:.98;letter-spacing:-2.8px;margin:15px 0}
+.motor-hub-copy h3 span{color:var(--cyan)}
+.motor-hub-copy p{max-width:660px;color:var(--muted);font-size:14px;line-height:1.8}
+.motor-hub-link{display:inline-block;margin-top:22px;color:var(--cyan);font:11px "DM Mono";letter-spacing:1.4px}
+.motor-hub-visual{position:relative;min-height:245px;display:grid;place-items:center;overflow:hidden}
+.motor-ring{position:absolute;width:205px;height:205px;border:1px solid rgba(22,224,192,.3);border-radius:50%;box-shadow:0 0 35px rgba(22,224,192,.06),inset 0 0 35px rgba(22,224,192,.04)}
+.ring-a:before,.ring-a:after{content:"";position:absolute;inset:18px;border:1px dashed rgba(22,224,192,.25);border-radius:50%}
+.ring-a:after{inset:42px;border-style:solid;border-color:rgba(255,123,37,.32)}
+.ring-b{width:150px;height:150px;border-color:rgba(255,123,37,.35);transform:rotateX(68deg) rotate(35deg)}
+.motor-core{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:#0b2526;border:1px solid var(--cyan);color:var(--cyan);font:22px "DM Mono";box-shadow:0 0 28px rgba(22,224,192,.2);z-index:1}
+.motor-axis{position:absolute;color:var(--orange);font:12px "DM Mono"}
+.axis-d{top:25px;right:28%}.axis-q{bottom:28px;left:28%}
+.motor-signal{position:absolute;bottom:30px;left:12%;right:12%;height:28px;opacity:.55;background:linear-gradient(90deg,transparent 0 5%,var(--cyan) 5% 6%,transparent 6% 14%,var(--cyan) 14% 15%,transparent 15% 23%,var(--orange) 23% 24%,transparent 24% 32%,var(--cyan) 32% 33%,transparent 33% 100%);clip-path:polygon(0 50%,8% 50%,8% 5%,13% 5%,13% 95%,18% 95%,18% 50%,30% 50%,30% 5%,35% 5%,35% 95%,40% 95%,40% 50%,52% 50%,52% 5%,57% 5%,57% 95%,62% 95%,62% 50%,100% 50%)}
+.motor-hub-readout{position:absolute;right:0;top:12px;color:rgba(150,190,190,.45);font-size:9px;line-height:1.8;text-align:right;letter-spacing:1px}
+@media(max-width:760px){.motor-hub-card{grid-template-columns:1fr}.motor-hub-visual{min-height:210px}.motor-hub-readout{right:4px}}
+
 </style>
 
 <style id="normal-cursor">
@@ -878,6 +906,23 @@ html, body, body *, a, button, input, textarea, select {
         and turning prototypes into working modules.
       </p>
     </div>
+
+    <a class="motor-hub-card reveal" href="motor-control.html" aria-label="Explore Motor Control Engineering">
+      <div class="motor-hub-copy">
+        <div class="eyebrow">TECHNICAL KNOWLEDGE HUB / SERIES 02</div>
+        <h3>Motor Control<br><span>Engineering.</span></h3>
+        <p>From motor fundamentals and six-step BLDC commutation to current sensing, FOC, power electronics and embedded fault management.</p>
+        <div class="tags"><span class="tag">BLDC</span><span class="tag">Six-Step</span><span class="tag">PI Control</span><span class="tag">Current Sensing</span><span class="tag">FOC</span></div>
+        <span class="motor-hub-link">ENTER MOTOR CONTROL LAB ↗</span>
+      </div>
+      <div class="motor-hub-visual" aria-hidden="true">
+        <div class="motor-ring ring-a"></div><div class="motor-ring ring-b"></div>
+        <div class="motor-core">3φ</div>
+        <div class="motor-axis axis-d">d</div><div class="motor-axis axis-q">q</div>
+        <div class="motor-signal"></div>
+        <div class="motor-hub-readout mono">PWM 19 kHz<br>HALL / CURRENT<br>CONTROL LOOP</div>
+      </div>
+    </a>
 
     <div class="cards">
       <article class="card reveal">
