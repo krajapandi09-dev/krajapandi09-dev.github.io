@@ -764,6 +764,17 @@ nav{background:rgba(0,0,0,.78) !important;}
 .motor-hub-readout{position:absolute;right:0;top:12px;color:rgba(150,190,190,.45);font-size:9px;line-height:1.8;text-align:right;letter-spacing:1px}
 @media(max-width:760px){.motor-hub-card{grid-template-columns:1fr}.motor-hub-visual{min-height:210px}.motor-hub-readout{right:4px}}
 
+
+/* Medical Products Engineering featured hub */
+.medical-hub-card{margin-top:18px;border-color:rgba(22,224,192,.28)}
+.medical-hub-visual{min-height:230px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border-left:1px solid rgba(22,224,192,.12);background:radial-gradient(circle at 50% 50%,rgba(22,224,192,.10),transparent 58%)}
+.medical-hub-visual:before,.medical-hub-visual:after{content:"";position:absolute;width:175px;height:175px;border:1px solid rgba(22,224,192,.28);border-radius:50%;box-shadow:0 0 0 18px rgba(22,224,192,.025),0 0 0 38px rgba(22,224,192,.018)}
+.medical-hub-visual:after{width:115px;height:115px;border-color:rgba(255,123,37,.35);box-shadow:none}
+.med-cross{z-index:1;font:72px/1 Inter;color:var(--cyan);text-shadow:0 0 30px rgba(22,224,192,.5)}
+.med-pulse{position:absolute;z-index:2;width:75%;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);transform:rotate(-12deg);box-shadow:0 0 14px var(--cyan)}
+.med-readout{position:absolute;right:12px;bottom:12px;color:#91a5a8;font-size:9px;line-height:1.8;text-align:right}
+@media(max-width:700px){.medical-hub-visual{min-height:150px;border-left:0;border-top:1px solid rgba(22,224,192,.12)}}
+
 </style>
 
 <style id="normal-cursor">
@@ -1148,6 +1159,21 @@ html, body, body *, a, button, input, textarea, select {
         <div class="motor-signal"></div>
         <div class="motor-hub-readout mono">PWM 19 kHz<br>HALL / CURRENT<br>CONTROL LOOP</div>
       </div>
+    </a>
+  </div>
+</section>
+
+<section id="medical-products-hub" class="circuit-zone">
+  <div class="container">
+    <a class="motor-hub-card reveal medical-hub-card" href="medical-products.html" aria-label="Explore Medical Products Engineering">
+      <div class="motor-hub-copy">
+        <div class="eyebrow">TECHNICAL KNOWLEDGE HUB / SERIES 03</div>
+        <h3>Medical Products<br><span>Engineering.</span></h3>
+        <p>Explore glucometers, blood pressure monitors, IR thermometers and pulse oximeters—from sensor interfaces and analog front ends to embedded algorithms, calibration and verification.</p>
+        <div class="tags"><span class="tag">GLUCOMETER</span><span class="tag">BP MONITOR</span><span class="tag">IR THERMOMETER</span><span class="tag">SpO₂</span><span class="tag">CALIBRATION</span></div>
+        <span class="motor-hub-link">ENTER MEDICAL DEVICE LAB ↗</span>
+      </div>
+      <div class="medical-hub-visual" aria-hidden="true"><div class="med-cross">＋</div><div class="med-pulse"></div><div class="med-readout mono">AFE / ADC<br>SENSOR / MCU<br>CALIBRATION</div></div>
     </a>
   </div>
 </section>
